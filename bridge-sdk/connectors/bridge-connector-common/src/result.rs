@@ -35,6 +35,8 @@ pub enum BridgeSdkError {
     SolanaOtherError(String),
     #[error("Wormhole client error: {0}")]
     WormholeClientError(String),
+    #[error("Polymer client error: {0}")]
+    PolymerClientError(String),
     #[error("Utxo Client Error: {0}")]
     UtxoClientError(String),
     #[error("Error communicating with Utxo chain RPC: {0}")]

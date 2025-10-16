@@ -35,6 +35,7 @@ use utxo_bridge_client::{
 };
 use utxo_utils::get_gas_fee;
 use wormhole_bridge_client::WormholeBridgeClient;
+use polymer_bridge_client::PolymerBridgeClient;
 
 #[allow(clippy::struct_field_names)]
 #[derive(Builder, Default)]
@@ -48,6 +49,7 @@ pub struct OmniConnector {
     bnb_bridge_client: Option<EvmBridgeClient>,
     solana_bridge_client: Option<SolanaBridgeClient>,
     wormhole_bridge_client: Option<WormholeBridgeClient>,
+    polymer_bridge_client: Option<PolymerBridgeClient>,
     btc_bridge_client: Option<UTXOBridgeClient<Bitcoin>>,
     zcash_bridge_client: Option<UTXOBridgeClient<Zcash>>,
     eth_light_client: Option<LightClient>,
@@ -1817,6 +1819,18 @@ impl OmniConnector {
         wormhole_bridge_client.get_vaa_by_tx_hash(tx_hash).await
     }
 
+    pub async fn polymer_get_proof(
+        &self,
+        chain_id: u64,
+        tx_hash: String,
+        log_index: u64,
+    ) -> Result<Vec<u8>> {
+        let polymer_bridge_client = self.polymer_bridge_client()?;
+        polymer_bridge_client
+            .get_proof_by_tx_hash(chain_id, tx_hash, log_index)
+            .await
+    }
+
     pub fn denormalize_amount(&self, decimals: &Decimals, amount: u128) -> Result<u128> {
         amount
             .checked_mul(10_u128.pow((decimals.origin_decimals - decimals.decimals).into()))
@@ -1886,6 +1900,14 @@ impl OmniConnector {
             .as_ref()
             .ok_or(BridgeSdkError::ConfigError(
                 "Wormhole bridge client is not configured".to_string(),
+            ))
+    }
+
+    pub fn polymer_bridge_client(&self) -> Result<&PolymerBridgeClient> {
+        self.polymer_bridge_client
+            .as_ref()
+            .ok_or(BridgeSdkError::ConfigError(
+                "Polymer bridge client is not configured".to_string(),
             ))
     }
 
